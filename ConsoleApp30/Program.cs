@@ -348,81 +348,271 @@
 #region question 6
 // Override PrintShipment() 
 
+//using System;
+
+//class Shipment
+//{
+//    public string TrackingCode;
+//    public string Description;
+//    public decimal Weight;
+//    public decimal DeliveryFee;
+
+//    public virtual decimal EstimatedCost
+//    {
+//        get
+//        {
+//            return DeliveryFee + (Weight * 5);
+//        }
+//    }
+
+//    public virtual void PrintShipment()
+//    {
+//        Console.WriteLine("Tracking Code: " + TrackingCode);
+//        Console.WriteLine("Description: " + Description);
+//        Console.WriteLine("Weight: " + Weight);
+//        Console.WriteLine("Delivery Fee: " + DeliveryFee);
+//        Console.WriteLine("Estimated Cost: " + EstimatedCost);
+//    }
+//}
+
+//// StandardShipment
+//class StandardShipment : Shipment
+//{
+//    public override void PrintShipment()
+//    {
+//        base.PrintShipment();
+//    }
+//}
+
+//// ExpressShipment
+//class ExpressShipment : Shipment
+//{
+//    public decimal ExtraFee;
+
+//    public override decimal EstimatedCost
+//    {
+//        get
+//        {
+//            return DeliveryFee + (Weight * 5) + ExtraFee;
+//        }
+//    }
+
+//    public override void PrintShipment()
+//    {
+//        base.PrintShipment();
+//        Console.WriteLine("Extra Fee: " + ExtraFee);
+//    }
+//}
+
+//// InternationalShipment
+//class InternationalShipment : Shipment
+//{
+//    public string DestinationCountry = "";
+//    public decimal CustomsFee;
+
+//    public override decimal EstimatedCost
+//    {
+//        get
+//        {
+//            return DeliveryFee + (Weight * 5) + CustomsFee;
+//        }
+//    }
+
+//    public override void PrintShipment()
+//    {
+//        base.PrintShipment();
+//        Console.WriteLine("Destination Country: " + DestinationCountry);
+//        Console.WriteLine("Customs Fee: " + CustomsFee);
+//    }
+//}
+
+//class Program
+//{
+//    static void Main()
+//    {
+//        StandardShipment s1 = new StandardShipment();
+//        s1.TrackingCode = "S1";
+//        s1.Description = "Books";
+//        s1.Weight = 2;
+//        s1.DeliveryFee = 50;
+
+//        ExpressShipment s2 = new ExpressShipment();
+//        s2.TrackingCode = "S2";
+//        s2.Description = "Laptop";
+//        s2.Weight = 2;
+//        s2.DeliveryFee = 50;
+//        s2.ExtraFee = 20;
+
+//        InternationalShipment s3 = new InternationalShipment();
+//        s3.TrackingCode = "S3";
+//        s3.Description = "Phone";
+//        s3.Weight = 2;
+//        s3.DeliveryFee = 50;
+//        s3.DestinationCountry = "USA";
+//        s3.CustomsFee = 30;
+
+//        Console.WriteLine("--- Standard Shipment ---");
+//        s1.PrintShipment();
+
+//        Console.WriteLine("--- Express Shipment ---");
+//        s2.PrintShipment();
+
+//        Console.WriteLine("--- International Shipment ---");
+//        s3.PrintShipment();
+//    }
+//}
+
+#endregion
+#region question 7
+//5  Class Relationships and   Update DeliveryCenter 
+
 using System;
 
 class Shipment
 {
     public string TrackingCode;
     public string Description;
-    public decimal Weight;
-    public decimal DeliveryFee;
 
-    public virtual decimal EstimatedCost
+    public Shipment(string code, string desc)
     {
-        get
-        {
-            return DeliveryFee + (Weight * 5);
-        }
+        TrackingCode = code;
+        Description = desc;
     }
 
     public virtual void PrintShipment()
     {
         Console.WriteLine("Tracking Code: " + TrackingCode);
         Console.WriteLine("Description: " + Description);
-        Console.WriteLine("Weight: " + Weight);
-        Console.WriteLine("Delivery Fee: " + DeliveryFee);
-        Console.WriteLine("Estimated Cost: " + EstimatedCost);
     }
 }
 
-// StandardShipment
 class StandardShipment : Shipment
 {
+    public StandardShipment(string code, string desc)
+        : base(code, desc)
+    {
+    }
+
     public override void PrintShipment()
     {
         base.PrintShipment();
+        Console.WriteLine("Type: Standard");
     }
 }
 
-// ExpressShipment
 class ExpressShipment : Shipment
 {
     public decimal ExtraFee;
 
-    public override decimal EstimatedCost
+    public ExpressShipment(string code, string desc, decimal fee)
+        : base(code, desc)
     {
-        get
-        {
-            return DeliveryFee + (Weight * 5) + ExtraFee;
-        }
+        ExtraFee = fee;
     }
 
     public override void PrintShipment()
     {
         base.PrintShipment();
+        Console.WriteLine("Type: Express");
         Console.WriteLine("Extra Fee: " + ExtraFee);
     }
 }
 
-// InternationalShipment
 class InternationalShipment : Shipment
 {
-    public string DestinationCountry = "";
-    public decimal CustomsFee;
+    public string DestinationCountry;
 
-    public override decimal EstimatedCost
+    public InternationalShipment(string code, string desc, string country)
+        : base(code, desc)
     {
-        get
-        {
-            return DeliveryFee + (Weight * 5) + CustomsFee;
-        }
+        DestinationCountry = country;
     }
 
     public override void PrintShipment()
     {
         base.PrintShipment();
-        Console.WriteLine("Destination Country: " + DestinationCountry);
-        Console.WriteLine("Customs Fee: " + CustomsFee);
+        Console.WriteLine("Type: International");
+        Console.WriteLine("Country: " + DestinationCountry);
+    }
+}
+
+class DeliveryCenter
+{
+    public string CenterName = "";
+
+    private Shipment?[] shipments = new Shipment?[20];
+    private int count = 0;
+
+    public Shipment? this[int index]
+    {
+        get
+        {
+            if (index >= 0 && index < count)
+                return shipments[index];
+
+            return null;
+        }
+    }
+
+    public Shipment? this[string code]
+    {
+        get
+        {
+            for (int i = 0; i < count; i++)
+            {
+                if (shipments[i]?.TrackingCode == code)
+                    return shipments[i];
+            }
+
+            return null;
+        }
+    }
+
+    public bool AddShipment(Shipment shipment)
+    {
+        if (count < 20)
+        {
+            shipments[count] = shipment;
+            count++;
+            return true;
+        }
+
+        return false;
+    }
+
+    public bool RemoveShipment(string code)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            if (shipments[i]?.TrackingCode == code)
+            {
+                for (int j = i; j < count - 1; j++)
+                {
+                    shipments[j] = shipments[j + 1];
+                }
+
+                shipments[count - 1] = null;
+                count--;
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public void PrintAllShipments()
+    {
+        for (int i = 0; i < count; i++)
+        {
+            Shipment? shipment = shipments[i];
+
+            if (shipment != null)
+            {
+                shipment.PrintShipment();
+                Console.WriteLine();
+            }
+        }
     }
 }
 
@@ -430,36 +620,41 @@ class Program
 {
     static void Main()
     {
-        StandardShipment s1 = new StandardShipment();
-        s1.TrackingCode = "S1";
-        s1.Description = "Books";
-        s1.Weight = 2;
-        s1.DeliveryFee = 50;
+        DeliveryCenter center = new DeliveryCenter();
+        center.CenterName = "Cairo Center";
 
-        ExpressShipment s2 = new ExpressShipment();
-        s2.TrackingCode = "S2";
-        s2.Description = "Laptop";
-        s2.Weight = 2;
-        s2.DeliveryFee = 50;
-        s2.ExtraFee = 20;
+        StandardShipment s1 =
+            new StandardShipment("S1", "Books");
 
-        InternationalShipment s3 = new InternationalShipment();
-        s3.TrackingCode = "S3";
-        s3.Description = "Phone";
-        s3.Weight = 2;
-        s3.DeliveryFee = 50;
-        s3.DestinationCountry = "USA";
-        s3.CustomsFee = 30;
+        ExpressShipment s2 =
+            new ExpressShipment("S2", "Laptop", 20);
 
-        Console.WriteLine("--- Standard Shipment ---");
-        s1.PrintShipment();
+        InternationalShipment s3 =
+            new InternationalShipment("S3", "Phone", "USA");
 
-        Console.WriteLine("--- Express Shipment ---");
-        s2.PrintShipment();
+        center.AddShipment(s1);
+        center.AddShipment(s2);
+        center.AddShipment(s3);
 
-        Console.WriteLine("--- International Shipment ---");
-        s3.PrintShipment();
+        Console.WriteLine("--- All Shipments ---");
+        center.PrintAllShipments();
+
+        Console.WriteLine("--- Search ---");
+
+        Shipment? found = center["S2"];
+
+        if (found != null)
+        {
+            found.PrintShipment();
+        }
+
+        Console.WriteLine("--- Remove ---");
+        Console.WriteLine(center.RemoveShipment("S1"));
+
+        Console.WriteLine("--- Remaining Shipments ---");
+        center.PrintAllShipments();
     }
 }
+
 
 #endregion
