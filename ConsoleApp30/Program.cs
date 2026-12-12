@@ -18,142 +18,230 @@
 #region question 3
 //1  Update the Shipment Class
 
+//using System;
+
+//struct DeliveryAddress
+//{
+//    public string City;
+//    public string Street;
+//    public int BuildingNumber;
+
+//    public DeliveryAddress(string city, string street, int number)
+//    {
+//        City = city;
+//        Street = street;
+//        BuildingNumber = number;
+//    }
+
+//    public string GetFullAddress()
+//    {
+//        return BuildingNumber + " " + Street + ", " + City;
+//    }
+//}
+
+//class Shipment
+//{
+//    private string trackingCode;
+//    private string description;
+//    private decimal weight;
+//    private decimal deliveryFee;
+
+//    public string TrackingCode
+//    {
+//        get { return trackingCode; }
+//    }
+
+//    public string Description
+//    {
+//        get { return description; }
+//        set
+//        {
+//            if (!string.IsNullOrWhiteSpace(value))
+//            {
+//                description = value;
+//            }
+//        }
+//    }
+
+//    public decimal Weight
+//    {
+//        get { return weight; }
+//        set
+//        {
+//            if (value > 0)
+//            {
+//                weight = value;
+//            }
+//        }
+//    }
+
+//    public decimal DeliveryFee
+//    {
+//        get { return deliveryFee; }
+//        private set
+//        {
+//            if (value > 0)
+//            {
+//                deliveryFee = value;
+//            }
+//        }
+//    }
+
+//    public DeliveryAddress Destination { get; set; }
+
+//    public virtual decimal EstimatedCost
+//    {
+//        get
+//        {
+//            return DeliveryFee + (Weight * 5);
+//        }
+//    }
+
+//    public Shipment(string code)
+//        : this(code, "Unknown", 1, 50,
+//            new DeliveryAddress("Unknown", "Unknown", 0))
+//    {
+//    }
+
+//    public Shipment(string code, string desc, decimal w,
+//        decimal fee, DeliveryAddress address)
+//    {
+//        if (string.IsNullOrWhiteSpace(code) ||
+//            string.IsNullOrWhiteSpace(desc) ||
+//            w <= 0 || fee <= 0)
+//        {
+//            throw new ArgumentException("Invalid data");
+//        }
+
+//        trackingCode = code;
+//        description = desc;
+//        weight = w;
+//        deliveryFee = fee;
+//        Destination = address;
+//    }
+
+//    public void UpdateDeliveryFee(decimal newFee)
+//    {
+//        if (newFee > 0)
+//        {
+//            DeliveryFee = newFee;
+//        }
+//    }
+
+//    // First Method - Update Weight
+//    public void UpdateWeight(decimal newWeight)
+//    {
+//        if (newWeight > 0)
+//        {
+//            Weight = newWeight;
+//        }
+//    }
+
+//    // Second Method - Add Packing Weight
+//    public void UpdateWeight(decimal newWeight, decimal packingWeight)
+//    {
+//        if (newWeight > 0 && packingWeight >= 0)
+//        {
+//            Weight = newWeight + packingWeight;
+//        }
+//    }
+
+//    public virtual void PrintShipment()
+//    {
+//        Console.WriteLine("Tracking Code: " + TrackingCode);
+//        Console.WriteLine("Description: " + Description);
+//        Console.WriteLine("Weight: " + Weight);
+//        Console.WriteLine("Delivery Fee: " + DeliveryFee);
+//        Console.WriteLine("Destination: " + Destination.GetFullAddress());
+//        Console.WriteLine("Estimated Cost: " + EstimatedCost);
+//    }
+//}
+
+//class Program
+//{
+//    static void Main()
+//    {
+//        DeliveryAddress address =
+//            new DeliveryAddress("Cairo", "Tahrir Street", 10);
+
+//        Shipment shipment =
+//            new Shipment("SH101", "Books", 3, 100, address);
+
+//        shipment.UpdateWeight(4);
+
+//        shipment.UpdateWeight(5, 2);
+
+//        shipment.PrintShipment();
+//    }
+//}
+
+#endregion
+#region question 4
+//Constructor Chaining 
+
 using System;
 
 struct DeliveryAddress
 {
     public string City;
-    public string Street;
-    public int BuildingNumber;
-
-    public DeliveryAddress(string city, string street, int number)
-    {
-        City = city;
-        Street = street;
-        BuildingNumber = number;
-    }
-
-    public string GetFullAddress()
-    {
-        return BuildingNumber + " " + Street + ", " + City;
-    }
 }
 
 class Shipment
 {
-    private string trackingCode;
-    private string description;
-    private decimal weight;
-    private decimal deliveryFee;
+    public string TrackingCode;
+    public string Description;
+    public decimal Weight;
+    public decimal DeliveryFee;
+    public DeliveryAddress Destination;
 
-    public string TrackingCode
+    public Shipment(string code, string description,
+        decimal weight, decimal fee, DeliveryAddress address)
     {
-        get { return trackingCode; }
-    }
-
-    public string Description
-    {
-        get { return description; }
-        set
-        {
-            if (!string.IsNullOrWhiteSpace(value))
-            {
-                description = value;
-            }
-        }
-    }
-
-    public decimal Weight
-    {
-        get { return weight; }
-        set
-        {
-            if (value > 0)
-            {
-                weight = value;
-            }
-        }
-    }
-
-    public decimal DeliveryFee
-    {
-        get { return deliveryFee; }
-        private set
-        {
-            if (value > 0)
-            {
-                deliveryFee = value;
-            }
-        }
-    }
-
-    public DeliveryAddress Destination { get; set; }
-
-    public virtual decimal EstimatedCost
-    {
-        get
-        {
-            return DeliveryFee + (Weight * 5);
-        }
-    }
-
-    public Shipment(string code)
-        : this(code, "Unknown", 1, 50,
-            new DeliveryAddress("Unknown", "Unknown", 0))
-    {
-    }
-
-    public Shipment(string code, string desc, decimal w,
-        decimal fee, DeliveryAddress address)
-    {
-        if (string.IsNullOrWhiteSpace(code) ||
-            string.IsNullOrWhiteSpace(desc) ||
-            w <= 0 || fee <= 0)
-        {
-            throw new ArgumentException("Invalid data");
-        }
-
-        trackingCode = code;
-        description = desc;
-        weight = w;
-        deliveryFee = fee;
+        TrackingCode = code;
+        Description = description;
+        Weight = weight;
+        DeliveryFee = fee;
         Destination = address;
     }
+}
 
-    public void UpdateDeliveryFee(decimal newFee)
+// StandardShipment
+class StandardShipment : Shipment
+{
+    public StandardShipment(string code, string description,
+        decimal weight, decimal fee, DeliveryAddress address)
+        : base(code, description, weight, fee, address)
     {
-        if (newFee > 0)
-        {
-            DeliveryFee = newFee;
-        }
     }
+}
 
-    // First Method - Update Weight
-    public void UpdateWeight(decimal newWeight)
+// ExpressShipment
+class ExpressShipment : Shipment
+{
+    public decimal ExtraFee;
+
+    public ExpressShipment(string code, string description,
+        decimal weight, decimal fee, DeliveryAddress address,
+        decimal extraFee)
+        : base(code, description, weight, fee, address)
     {
-        if (newWeight > 0)
-        {
-            Weight = newWeight;
-        }
+        ExtraFee = extraFee;
     }
+}
 
-    // Second Method - Add Packing Weight
-    public void UpdateWeight(decimal newWeight, decimal packingWeight)
-    {
-        if (newWeight > 0 && packingWeight >= 0)
-        {
-            Weight = newWeight + packingWeight;
-        }
-    }
+// InternationalShipment
+class InternationalShipment : Shipment
+{
+    public string DestinationCountry;
+    public decimal CustomsFee;
 
-    public virtual void PrintShipment()
+    public InternationalShipment(string code, string description,
+        decimal weight, decimal fee, DeliveryAddress address,
+        string country, decimal customsFee)
+        : base(code, description, weight, fee, address)
     {
-        Console.WriteLine("Tracking Code: " + TrackingCode);
-        Console.WriteLine("Description: " + Description);
-        Console.WriteLine("Weight: " + Weight);
-        Console.WriteLine("Delivery Fee: " + DeliveryFee);
-        Console.WriteLine("Destination: " + Destination.GetFullAddress());
-        Console.WriteLine("Estimated Cost: " + EstimatedCost);
+        DestinationCountry = country;
+        CustomsFee = customsFee;
     }
 }
 
@@ -161,17 +249,21 @@ class Program
 {
     static void Main()
     {
-        DeliveryAddress address =
-            new DeliveryAddress("Cairo", "Tahrir Street", 10);
+        DeliveryAddress address = new DeliveryAddress();
+        address.City = "Cairo";
 
-        Shipment shipment =
-            new Shipment("SH101", "Books", 3, 100, address);
+        StandardShipment s1 = new StandardShipment(
+            "S1", "Books", 2, 50, address);
 
-        shipment.UpdateWeight(4);
+        ExpressShipment s2 = new ExpressShipment(
+            "S2", "Laptop", 3, 100, address, 20);
 
-        shipment.UpdateWeight(5, 2);
+        InternationalShipment s3 = new InternationalShipment(
+            "S3", "Phone", 4, 150, address, "USA", 40);
 
-        shipment.PrintShipment();
+        Console.WriteLine(s1.TrackingCode);
+        Console.WriteLine(s2.TrackingCode);
+        Console.WriteLine(s3.TrackingCode);
     }
 }
 
