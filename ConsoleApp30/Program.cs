@@ -661,25 +661,300 @@
 #region question 8
 // Create DeliveryHelper  ,Sealed Class and Sealed Method
 
+//using System;
+
+//class Shipment
+//{
+//}
+
+//class InternationalShipment : Shipment
+//{
+//    public virtual void GenerateCustomsReport()
+//    {
+//        Console.WriteLine("International Customs Report");
+//    }
+//}
+
+//class PriorityInternationalShipment : InternationalShipment
+//{
+//    public sealed override void GenerateCustomsReport()
+//    {
+//        Console.WriteLine("Priority Customs Report");
+//    }
+//}
+
+//class Program
+//{
+//    static void Main()
+//    {
+//        PriorityInternationalShipment shipment =
+//            new PriorityInternationalShipment();
+
+//        shipment.GenerateCustomsReport();
+//    }
+//}
+
+
+#endregion
+#region question 9
+//  Main() Checklist :
+
+#nullable enable
 using System;
+
+struct DeliveryAddress
+{
+    public string City;
+    public string Street;
+    public int BuildingNumber;
+
+    public DeliveryAddress(string city, string street, int number)
+    {
+        City = city;
+        Street = street;
+        BuildingNumber = number;
+    }
+}
+
+class Driver
+{
+    public int DriverId;
+    public string FullName;
+    public string PhoneNumber;
+
+    public Driver(int id, string name, string phone)
+    {
+        DriverId = id;
+        FullName = name;
+        PhoneNumber = phone;
+    }
+}
 
 class Shipment
 {
+    public string TrackingCode;
+    public string Description;
+    public decimal Weight;
+    public decimal DeliveryFee;
+    public DeliveryAddress Destination;
+
+    public Shipment(string code, string desc, decimal weight,
+        decimal fee, DeliveryAddress address)
+    {
+        TrackingCode = code;
+        Description = desc;
+        Weight = weight;
+        DeliveryFee = fee;
+        Destination = address;
+    }
+
+    public virtual decimal EstimatedCost
+    {
+        get { return DeliveryFee + Weight * 5; }
+    }
+
+    public virtual void PrintShipment()
+    {
+        Console.WriteLine("Tracking Code: " + TrackingCode);
+        Console.WriteLine("Description: " + Description);
+        Console.WriteLine("Weight: " + Weight);
+        Console.WriteLine("Delivery Fee: " + DeliveryFee);
+        Console.WriteLine("Estimated Cost: " + EstimatedCost);
+    }
+
+    public void UpdateWeight(decimal newWeight)
+    {
+        if (newWeight > 0)
+            Weight = newWeight;
+    }
+
+    public void UpdateWeight(decimal newWeight, decimal packingWeight)
+    {
+        if (newWeight > 0 && packingWeight >= 0)
+            Weight = newWeight + packingWeight;
+    }
+}
+
+class StandardShipment : Shipment
+{
+    public StandardShipment(string code, string desc,
+        decimal weight, decimal fee, DeliveryAddress address)
+        : base(code, desc, weight, fee, address)
+    {
+    }
+
+    public override void PrintShipment()
+    {
+        base.PrintShipment();
+        Console.WriteLine("Type: Standard");
+    }
+}
+
+class ExpressShipment : Shipment
+{
+    public decimal ExtraFee;
+
+    public ExpressShipment(string code, string desc,
+        decimal weight, decimal fee, DeliveryAddress address,
+        decimal extraFee)
+        : base(code, desc, weight, fee, address)
+    {
+        ExtraFee = extraFee;
+    }
+
+    public override decimal EstimatedCost
+    {
+        get { return base.EstimatedCost + ExtraFee; }
+    }
+
+    public override void PrintShipment()
+    {
+        base.PrintShipment();
+        Console.WriteLine("Extra Fee: " + ExtraFee);
+    }
 }
 
 class InternationalShipment : Shipment
 {
+    public string DestinationCountry;
+    public decimal CustomsFee;
+
+    public InternationalShipment(string code, string desc,
+        decimal weight, decimal fee, DeliveryAddress address,
+        string country, decimal customsFee)
+        : base(code, desc, weight, fee, address)
+    {
+        DestinationCountry = country;
+        CustomsFee = customsFee;
+    }
+
+    public override decimal EstimatedCost
+    {
+        get { return base.EstimatedCost + CustomsFee; }
+    }
+
+    public override void PrintShipment()
+    {
+        base.PrintShipment();
+        Console.WriteLine("Country: " + DestinationCountry);
+        Console.WriteLine("Customs Fee: " + CustomsFee);
+    }
+
     public virtual void GenerateCustomsReport()
     {
-        Console.WriteLine("International Customs Report");
+        Console.WriteLine("Customs Report");
+    }
+}
+
+sealed class CompletedShipment : Shipment
+{
+    public CompletedShipment(string code, string desc,
+        decimal weight, decimal fee, DeliveryAddress address)
+        : base(code, desc, weight, fee, address)
+    {
     }
 }
 
 class PriorityInternationalShipment : InternationalShipment
 {
+    public PriorityInternationalShipment(string code, string desc,
+        decimal weight, decimal fee, DeliveryAddress address,
+        string country, decimal customsFee)
+        : base(code, desc, weight, fee, address, country, customsFee)
+    {
+    }
+
     public sealed override void GenerateCustomsReport()
     {
         Console.WriteLine("Priority Customs Report");
+    }
+}
+
+static class DeliveryHelper
+{
+    public static void PrintShipmentDetails(Shipment shipment)
+    {
+        shipment.PrintShipment();
+    }
+}
+
+class DeliveryCenter
+{
+    public string CenterName = "";
+    public Driver? Driver { get; set; }
+
+    private Shipment?[] shipments = new Shipment?[20];
+    private int count = 0;
+
+    public bool AddShipment(Shipment shipment)
+    {
+        if (count < 20)
+        {
+            shipments[count] = shipment;
+            count++;
+            return true;
+        }
+
+        return false;
+    }
+
+    public bool RemoveShipment(string code)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            if (shipments[i]?.TrackingCode == code)
+            {
+                for (int j = i; j < count - 1; j++)
+                {
+                    shipments[j] = shipments[j + 1];
+                }
+
+                shipments[count - 1] = null;
+                count--;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public Shipment? this[int index]
+    {
+        get
+        {
+            if (index >= 0 && index < count)
+                return shipments[index];
+
+            return null;
+        }
+    }
+
+    public Shipment? this[string code]
+    {
+        get
+        {
+            for (int i = 0; i < count; i++)
+            {
+                if (shipments[i]?.TrackingCode == code)
+                    return shipments[i];
+            }
+
+            return null;
+        }
+    }
+
+    public void PrintAllShipments()
+    {
+        for (int i = 0; i < count; i++)
+        {
+            Shipment? shipment = shipments[i];
+
+            if (shipment != null)
+            {
+                shipment.PrintShipment();
+                Console.WriteLine();
+            }
+        }
     }
 }
 
@@ -687,12 +962,86 @@ class Program
 {
     static void Main()
     {
-        PriorityInternationalShipment shipment =
-            new PriorityInternationalShipment();
+        // a) Create a Driver
+        Driver driver = new Driver(1, "Ahmed", "01012345678");
 
-        shipment.GenerateCustomsReport();
+        // b) Create a DeliveryCenter
+        DeliveryCenter center = new DeliveryCenter();
+        center.CenterName = "Cairo Center";
+
+        // c) Assign Driver to DeliveryCenter
+        center.Driver = driver;
+
+        DeliveryAddress address =
+            new DeliveryAddress("Cairo", "Tahrir Street", 15);
+
+        // d) Create StandardShipment
+        StandardShipment s1 =
+            new StandardShipment("S1", "Books", 2, 50, address);
+
+        // e) Create ExpressShipment
+        ExpressShipment s2 =
+            new ExpressShipment("S2", "Laptop", 3, 100, address, 20);
+
+        // f) Create InternationalShipment
+        InternationalShipment s3 =
+            new InternationalShipment("S3", "Phone", 4, 150,
+                address, "USA", 40);
+
+        // g) Add all shipments to DeliveryCenter
+        center.AddShipment(s1);
+        center.AddShipment(s2);
+        center.AddShipment(s3);
+
+        // h) Print all shipments
+        Console.WriteLine("--- All Shipments ---");
+        center.PrintAllShipments();
+
+        // i) Call DeliveryHelper for each shipment
+        Console.WriteLine("--- Delivery Helper ---");
+
+        DeliveryHelper.PrintShipmentDetails(s1);
+        DeliveryHelper.PrintShipmentDetails(s2);
+        DeliveryHelper.PrintShipmentDetails(s3);
+
+        // j) Demonstrate both UpdateWeight methods
+        Console.WriteLine("--- Update Weight ---");
+
+        s1.UpdateWeight(4);
+        Console.WriteLine(s1.Weight);
+
+        s1.UpdateWeight(5, 2);
+        Console.WriteLine(s1.Weight);
+
+        // k) Create mixed Shipment array and print in loop
+        Console.WriteLine("--- Mixed Shipments ---");
+
+        Shipment[] allShipments = { s1, s2, s3 };
+
+        foreach (Shipment shipment in allShipments)
+        {
+            shipment.PrintShipment();
+            Console.WriteLine();
+        }
+
+        // l) Demonstrate sealed class and sealed method
+        Console.WriteLine("--- Sealed Class ---");
+
+        CompletedShipment completed =
+            new CompletedShipment("S4", "Delivered Books", 1, 20, address);
+
+        completed.PrintShipment();
+
+        Console.WriteLine("--- Sealed Method ---");
+
+        PriorityInternationalShipment priority =
+            new PriorityInternationalShipment(
+                "S5", "Documents", 2, 100, address, "USA", 30);
+
+        priority.GenerateCustomsReport();
+
+        
     }
 }
-
 
 #endregion
