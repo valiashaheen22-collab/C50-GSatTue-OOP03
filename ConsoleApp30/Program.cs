@@ -179,69 +179,143 @@
 #region question 4
 //Constructor Chaining 
 
-using System;
+//using System;
 
-struct DeliveryAddress
-{
-    public string City;
-}
+//struct DeliveryAddress
+//{
+//    public string City;
+//}
+
+//class Shipment
+//{
+//    public string TrackingCode;
+//    public string Description;
+//    public decimal Weight;
+//    public decimal DeliveryFee;
+//    public DeliveryAddress Destination;
+
+//    public Shipment(string code, string description,
+//        decimal weight, decimal fee, DeliveryAddress address)
+//    {
+//        TrackingCode = code;
+//        Description = description;
+//        Weight = weight;
+//        DeliveryFee = fee;
+//        Destination = address;
+//    }
+//}
+
+//// StandardShipment
+//class StandardShipment : Shipment
+//{
+//    public StandardShipment(string code, string description,
+//        decimal weight, decimal fee, DeliveryAddress address)
+//        : base(code, description, weight, fee, address)
+//    {
+//    }
+//}
+
+//// ExpressShipment
+//class ExpressShipment : Shipment
+//{
+//    public decimal ExtraFee;
+
+//    public ExpressShipment(string code, string description,
+//        decimal weight, decimal fee, DeliveryAddress address,
+//        decimal extraFee)
+//        : base(code, description, weight, fee, address)
+//    {
+//        ExtraFee = extraFee;
+//    }
+//}
+
+//// InternationalShipment
+//class InternationalShipment : Shipment
+//{
+//    public string DestinationCountry;
+//    public decimal CustomsFee;
+
+//    public InternationalShipment(string code, string description,
+//        decimal weight, decimal fee, DeliveryAddress address,
+//        string country, decimal customsFee)
+//        : base(code, description, weight, fee, address)
+//    {
+//        DestinationCountry = country;
+//        CustomsFee = customsFee;
+//    }
+//}
+
+//class Program
+//{
+//    static void Main()
+//    {
+//        DeliveryAddress address = new DeliveryAddress();
+//        address.City = "Cairo";
+
+//        StandardShipment s1 = new StandardShipment(
+//            "S1", "Books", 2, 50, address);
+
+//        ExpressShipment s2 = new ExpressShipment(
+//            "S2", "Laptop", 3, 100, address, 20);
+
+//        InternationalShipment s3 = new InternationalShipment(
+//            "S3", "Phone", 4, 150, address, "USA", 40);
+
+//        Console.WriteLine(s1.TrackingCode);
+//        Console.WriteLine(s2.TrackingCode);
+//        Console.WriteLine(s3.TrackingCode);
+//    }
+//}
+
+#endregion
+#region question 5
+//Override EstimatedCost 
+
+using System;
 
 class Shipment
 {
-    public string TrackingCode;
-    public string Description;
-    public decimal Weight;
-    public decimal DeliveryFee;
-    public DeliveryAddress Destination;
+    public decimal DeliveryFee { get; set; }
+    public decimal Weight { get; set; }
 
-    public Shipment(string code, string description,
-        decimal weight, decimal fee, DeliveryAddress address)
+    public virtual decimal EstimatedCost
     {
-        TrackingCode = code;
-        Description = description;
-        Weight = weight;
-        DeliveryFee = fee;
-        Destination = address;
+        get
+        {
+            return DeliveryFee + (Weight * 5);
+        }
     }
 }
 
-// StandardShipment
+
 class StandardShipment : Shipment
 {
-    public StandardShipment(string code, string description,
-        decimal weight, decimal fee, DeliveryAddress address)
-        : base(code, description, weight, fee, address)
-    {
-    }
 }
 
-// ExpressShipment
 class ExpressShipment : Shipment
 {
-    public decimal ExtraFee;
+    public decimal ExtraFee { get; set; }
 
-    public ExpressShipment(string code, string description,
-        decimal weight, decimal fee, DeliveryAddress address,
-        decimal extraFee)
-        : base(code, description, weight, fee, address)
+    public override decimal EstimatedCost
     {
-        ExtraFee = extraFee;
+        get
+        {
+            return DeliveryFee + (Weight * 5) + ExtraFee;
+        }
     }
 }
 
-// InternationalShipment
+
 class InternationalShipment : Shipment
 {
-    public string DestinationCountry;
-    public decimal CustomsFee;
+    public decimal CustomsFee { get; set; }
 
-    public InternationalShipment(string code, string description,
-        decimal weight, decimal fee, DeliveryAddress address,
-        string country, decimal customsFee)
-        : base(code, description, weight, fee, address)
+    public override decimal EstimatedCost
     {
-        DestinationCountry = country;
-        CustomsFee = customsFee;
+        get
+        {
+            return DeliveryFee + (Weight * 5) + CustomsFee;
+        }
     }
 }
 
@@ -249,22 +323,25 @@ class Program
 {
     static void Main()
     {
-        DeliveryAddress address = new DeliveryAddress();
-        address.City = "Cairo";
+        StandardShipment s1 = new StandardShipment();
+        s1.DeliveryFee = 50;
+        s1.Weight = 2;
 
-        StandardShipment s1 = new StandardShipment(
-            "S1", "Books", 2, 50, address);
+        ExpressShipment s2 = new ExpressShipment();
+        s2.DeliveryFee = 50;
+        s2.Weight = 2;
+        s2.ExtraFee = 20;
 
-        ExpressShipment s2 = new ExpressShipment(
-            "S2", "Laptop", 3, 100, address, 20);
+        InternationalShipment s3 = new InternationalShipment();
+        s3.DeliveryFee = 50;
+        s3.Weight = 2;
+        s3.CustomsFee = 30;
 
-        InternationalShipment s3 = new InternationalShipment(
-            "S3", "Phone", 4, 150, address, "USA", 40);
-
-        Console.WriteLine(s1.TrackingCode);
-        Console.WriteLine(s2.TrackingCode);
-        Console.WriteLine(s3.TrackingCode);
+        Console.WriteLine(s1.EstimatedCost);
+        Console.WriteLine(s2.EstimatedCost);
+        Console.WriteLine(s3.EstimatedCost);
     }
 }
+
 
 #endregion
