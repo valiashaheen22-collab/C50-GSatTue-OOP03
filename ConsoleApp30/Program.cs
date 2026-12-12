@@ -8,14 +8,171 @@
 #endregion
 #region question 2
 //a) What is the purpose of the sealed keyword when applied to a class?
-The sealed keyword prevents a class from being inherited by other classes
+//The sealed keyword prevents a class from being inherited by other classes
 //b) What is the difference between a sealed class and a sealed method?
-Sealed Class: prevents other classes from inheriting from it
-Sealed Method: prevents child classes from overriding that method again
+//Sealed Class: prevents other classes from inheriting from it
+//Sealed Method: prevents child classes from overriding that method again
 //c) Can a sealed method be overridden? Why?
-No, a sealed method cannot be overridden in a further derived class because the sealed keyword prevents further overriding
+//No, a sealed method cannot be overridden in a further derived class because the sealed keyword prevents further overriding
+#endregion
+#region question 3
+//1  Update the Shipment Class
 
+using System;
 
+struct DeliveryAddress
+{
+    public string City;
+    public string Street;
+    public int BuildingNumber;
 
+    public DeliveryAddress(string city, string street, int number)
+    {
+        City = city;
+        Street = street;
+        BuildingNumber = number;
+    }
+
+    public string GetFullAddress()
+    {
+        return BuildingNumber + " " + Street + ", " + City;
+    }
+}
+
+class Shipment
+{
+    private string trackingCode;
+    private string description;
+    private decimal weight;
+    private decimal deliveryFee;
+
+    public string TrackingCode
+    {
+        get { return trackingCode; }
+    }
+
+    public string Description
+    {
+        get { return description; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+            {
+                description = value;
+            }
+        }
+    }
+
+    public decimal Weight
+    {
+        get { return weight; }
+        set
+        {
+            if (value > 0)
+            {
+                weight = value;
+            }
+        }
+    }
+
+    public decimal DeliveryFee
+    {
+        get { return deliveryFee; }
+        private set
+        {
+            if (value > 0)
+            {
+                deliveryFee = value;
+            }
+        }
+    }
+
+    public DeliveryAddress Destination { get; set; }
+
+    public virtual decimal EstimatedCost
+    {
+        get
+        {
+            return DeliveryFee + (Weight * 5);
+        }
+    }
+
+    public Shipment(string code)
+        : this(code, "Unknown", 1, 50,
+            new DeliveryAddress("Unknown", "Unknown", 0))
+    {
+    }
+
+    public Shipment(string code, string desc, decimal w,
+        decimal fee, DeliveryAddress address)
+    {
+        if (string.IsNullOrWhiteSpace(code) ||
+            string.IsNullOrWhiteSpace(desc) ||
+            w <= 0 || fee <= 0)
+        {
+            throw new ArgumentException("Invalid data");
+        }
+
+        trackingCode = code;
+        description = desc;
+        weight = w;
+        deliveryFee = fee;
+        Destination = address;
+    }
+
+    public void UpdateDeliveryFee(decimal newFee)
+    {
+        if (newFee > 0)
+        {
+            DeliveryFee = newFee;
+        }
+    }
+
+    // First Method - Update Weight
+    public void UpdateWeight(decimal newWeight)
+    {
+        if (newWeight > 0)
+        {
+            Weight = newWeight;
+        }
+    }
+
+    // Second Method - Add Packing Weight
+    public void UpdateWeight(decimal newWeight, decimal packingWeight)
+    {
+        if (newWeight > 0 && packingWeight >= 0)
+        {
+            Weight = newWeight + packingWeight;
+        }
+    }
+
+    public virtual void PrintShipment()
+    {
+        Console.WriteLine("Tracking Code: " + TrackingCode);
+        Console.WriteLine("Description: " + Description);
+        Console.WriteLine("Weight: " + Weight);
+        Console.WriteLine("Delivery Fee: " + DeliveryFee);
+        Console.WriteLine("Destination: " + Destination.GetFullAddress());
+        Console.WriteLine("Estimated Cost: " + EstimatedCost);
+    }
+}
+
+class Program
+{
+    static void Main()
+    {
+        DeliveryAddress address =
+            new DeliveryAddress("Cairo", "Tahrir Street", 10);
+
+        Shipment shipment =
+            new Shipment("SH101", "Books", 3, 100, address);
+
+        shipment.UpdateWeight(4);
+
+        shipment.UpdateWeight(5, 2);
+
+        shipment.PrintShipment();
+    }
+}
 
 #endregion
